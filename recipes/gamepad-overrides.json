@@ -1,0 +1,13 @@
+{
+  "format": "sikarugir-steam-manager/recipe",
+  "version": 1,
+  "name": "Mandos (XInput / DirectInput)",
+  "description": "Para juegos o mods que traen su propia DLL de mando en la carpeta del juego. Sin esa DLL no cambia nada.",
+  "dll_overrides": [
+    "dinput8",
+    "xinput1_3",
+    "xinput1_4",
+    "xinput9_1_0"
+  ],
+  "env": {}
+}

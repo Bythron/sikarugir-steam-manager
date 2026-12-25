@@ -16,7 +16,7 @@ class TkControls(unittest.TestCase):
         from sikarugir_manager import controller, ui_tk
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.controller = controller.Controller(str(fixtures.make_wrapper(tmp.name)))
+        self.controller = controller.Controller(str(fixtures.make_wrapper(tmp.name)), config=tmp.name + "/config")
         self.root = tkinter.Tk()
         self.addCleanup(self.root.destroy)
         self.window = ui_tk.Window(self.root, self.controller)
@@ -38,3 +38,23 @@ class TkControls(unittest.TestCase):
     def test_ai_tab_fills_and_copies_context(self):
         self.window.generate(True)
         self.assertIn("Computer Use", self.window.ai_box.get("1.0", "end"))
+
+    def test_all_tabs_exist_in_order(self):
+        tabs = self.window.tabs
+        self.assertEqual([tabs.tab(i, "text") for i in tabs.tabs()], [
+            "Setup", "Biblioteca", "Registro", "Snapshots", "Recetas", "Acciones", "Doctor", "Herramientas",
+            "Modo IA"])
+
+    def test_setup_cards_and_recipe_detail_render(self):
+        self.assertEqual(len(self.window.pages["setup"].cards), 6)
+        page = self.window.pages["recipes"]
+        self.window.tabs.select(page)
+        self.root.update()
+        page.list.selection_set(0)
+        page.show_detail()
+        self.assertIn("DisableHWAcceleration", page.detail.get("1.0", "end"))
+
+    def test_show_ai_switches_tab_and_fills_text(self):
+        self.window.show_ai("informe")
+        self.assertEqual(self.window.ai_box.get("1.0", "end").strip(), "informe")
+        self.assertEqual(self.window.tabs.tab(self.window.tabs.select(), "text"), "Modo IA")

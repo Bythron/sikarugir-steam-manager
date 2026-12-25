@@ -1,0 +1,11 @@
+{
+  "format": "sikarugir-steam-manager/recipe",
+  "version": 1,
+  "name": "App .NET / WPF",
+  "description": "Para herramientas .NET/WPF que se cierran por EventLog o muestran la ventana en negro o gris.",
+  "disable_hw_acceleration": true,
+  "dll_overrides": [],
+  "env": {
+    "Logging__EventLog__LogLevel__Default": "None"
+  }
+}

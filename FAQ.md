@@ -22,6 +22,11 @@ W="$HOME/Applications/SteamSikarugir.app"
 10. [¿Y GameHub o Whisky?](#10-y-gamehub-o-whisky)
 11. [La app no abre ventana](#11-la-app-no-abre-ventana)
 12. [Cómo deshacer un cambio del registro](#12-cómo-deshacer-un-cambio-del-registro)
+13. [Volver a un estado anterior con snapshots](#13-volver-a-un-estado-anterior-con-snapshots)
+14. [Cambié el icono y Finder sigue mostrando el antiguo](#14-cambié-el-icono-y-finder-sigue-mostrando-el-antiguo)
+15. [Las variables de la biblioteca o de una receta no se aplican](#15-las-variables-de-la-biblioteca-o-de-una-receta-no-se-aplican)
+16. [El Doctor dice que `wineserver` sigue vivo sin programas](#16-el-doctor-dice-que-wineserver-sigue-vivo-sin-programas)
+17. [La app dice que no puede leer `library.json`](#17-la-app-dice-que-no-puede-leer-libraryjson)
 
 ## 1. `EXIT=1` silencioso o `err:sync:msync_init`
 
@@ -163,3 +168,31 @@ cp "$W/Contents/SharedSupport/prefix/user.reg.bak" "$W/Contents/SharedSupport/pr
 ```
 
 Las copias más antiguas se llaman `user.reg.<fecha>-<hora>.bak`.
+
+## 13. Volver a un estado anterior con snapshots
+
+En la pestaña **Snapshots**, elige el punto, revisa los cambios y pulsa **Restaurar** con el wrapper cerrado. Sustituye `user.reg` **entero**: también se pierde lo que Steam o winetricks escribieran después. El archivo anterior queda en `user.reg.bak`.
+
+Los snapshots están en `~/.config/sikarugir-steam-manager/snapshots/` y van ligados a la ruta del wrapper: si lo renombras o lo mueves, dejan de aparecer (los archivos siguen ahí).
+
+## 14. Cambié el icono y Finder sigue mostrando el antiguo
+
+Finder y el Dock guardan los iconos en caché. Cierra la ventana y ábrela de nuevo, o cierra sesión. Para volver atrás, usa **Restaurar icono**; la copia original está en `~/.config/sikarugir-steam-manager/icons/`.
+
+Cambiar el icono modifica un archivo dentro del `.app`. No se ha probado todavía en un wrapper real.
+
+## 15. Las variables de la biblioteca o de una receta no se aplican
+
+Solo se usan al **lanzar un `.exe`** desde la app (o desde un `.command` creado **después** de guardarlas). Al abrir el wrapper entero con **Abrir** no se aplican. Si cambias las variables, vuelve a crear el `.command`.
+
+## 16. El Doctor dice que `wineserver` sigue vivo sin programas
+
+Wine tarda unos segundos en cerrarse. Espera y pulsa **Diagnosticar** otra vez. Si sigue igual, usa **Cerrar wineserver**: cierra solo el de ese wrapper.
+
+## 17. La app dice que no puede leer `library.json`
+
+El archivo está dañado. La app no lo sobrescribe para que no pierdas las notas: corrígelo a mano o muévelo a otro sitio y se creará uno nuevo.
+
+```bash
+mv ~/.config/sikarugir-steam-manager/library.json ~/.config/sikarugir-steam-manager/library.roto.json
+```

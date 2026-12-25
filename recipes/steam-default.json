@@ -1,0 +1,10 @@
+{
+  "format": "sikarugir-steam-manager/recipe",
+  "version": 1,
+  "name": "Steam por defecto",
+  "description": "Punto de partida para Steam: D3DMetal y aceleración de WPF normal. No añade ni quita overrides. Quita DisableHWAcceleration si estaba puesto.",
+  "backend": "D3DMetal",
+  "disable_hw_acceleration": false,
+  "dll_overrides": [],
+  "env": {}
+}

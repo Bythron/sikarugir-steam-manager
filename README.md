@@ -1,6 +1,6 @@
 # Sikarugir Steam Manager
 
-Configura y depura wrappers de **Steam para Windows en macOS Apple Silicon** con [Sikarugir](https://github.com/Sikarugir-App/Sikarugir), una alternativa gratuita a CrossOver. Incluye una mini app gráfica, scripts de ayuda, un diagnóstico para terminal y un modo pensado para asistentes de IA.
+Configura y depura wrappers de **Steam para Windows en macOS Apple Silicon** con [Sikarugir](https://github.com/Sikarugir-App/Sikarugir), una alternativa gratuita a CrossOver. Incluye una mini app gráfica (asistente de instalación, biblioteca, snapshots, recetas y diagnóstico), scripts de ayuda y un modo pensado para asistentes de IA.
 
 > Proyecto no oficial: no está afiliado a Sikarugir, CodeWeavers ni Valve. No incluye binarios, DLL, juegos ni herramientas de terceros.
 >
@@ -16,19 +16,23 @@ Configura y depura wrappers de **Steam para Windows en macOS Apple Silicon** con
 6. [Gráficos: D3DMetal o DXMT](#gráficos-d3dmetal-o-dxmt)
 7. [Migrar juegos desde CrossOver](#migrar-juegos-desde-crossover)
 8. [La mini app](#la-mini-app)
-9. [Árbol de decisiones](#árbol-de-decisiones-si-pasa-x--haz-y)
-10. [Usar con una IA](#usar-con-una-ia)
-11. [Más documentación](#más-documentación)
-12. [English summary](#english-summary)
+9. [Biblioteca, snapshots, recetas y Doctor](#biblioteca-snapshots-recetas-y-doctor)
+10. [Árbol de decisiones](#árbol-de-decisiones-si-pasa-x--haz-y)
+11. [Usar con una IA](#usar-con-una-ia)
+12. [Más documentación](#más-documentación)
+13. [Qué está probado y qué no](#qué-está-probado-y-qué-no)
+14. [English summary](#english-summary)
 
 ## Qué incluye
 
 | Archivo | Para qué sirve |
 |---|---|
-| `app.py` | Mini app gráfica y diagnóstico `--status` |
+| `app.py` | Mini app gráfica y diagnósticos `--status` y `--doctor` |
+| `recipes/` | Recetas de ejemplo (JSON, solo ajustes) |
 | `scripts/copy_game_from_crossover.sh` | Copia un juego desde CrossOver sin redescargarlo |
 | `scripts/launch_exe.sh.template` | Plantilla `.command` para lanzar un `.exe` |
 | `FAQ.md` | Errores reales, causas y soluciones |
+| `CHANGELOG.md` | Cambios de cada versión |
 | `AGENTS.md` / `AI_PROMPT.md` | Instrucciones para agentes y asistentes de IA |
 | `LESSONS_LEARNED.md` | Qué se probó, qué falló y conclusiones |
 
@@ -37,8 +41,8 @@ Configura y depura wrappers de **Steam para Windows en macOS Apple Silicon** con
 - Mac con **Apple Silicon** (M1 o posterior) y **macOS 14.6** o posterior (mínimo que declara Sikarugir).
 - **Rosetta 2**.
 - **[Homebrew](https://brew.sh/)**.
-- **Python 3.9** o posterior (solo para la app y `--status`).
-- Para la **interfaz gráfica**: PyQt6 **o** Tkinter con Tk 8.6+. El Tk 8.5 de `/usr/bin/python3` no sirve (ventana en blanco); `--status` sí funciona con él.
+- **Python 3.9** o posterior (solo para la app, `--status` y `--doctor`).
+- Para la **interfaz gráfica**: PyQt6 **o** Tkinter con Tk 8.6+. El Tk 8.5 de `/usr/bin/python3` no sirve (ventana en blanco); `--status` y `--doctor` sí funcionan con él.
 
 Comprobar:
 
@@ -72,7 +76,7 @@ cd sikarugir-steam-manager
 
 ### Dependencias de Python (según tu Python)
 
-`--status` y los scripts no necesitan nada. La interfaz no necesita instalar nada si tu `python3` ya trae Tk 8.6+ (como el instalador de python.org). El de Homebrew no lo trae: elige una opción.
+`--status`, `--doctor` y los scripts no necesitan nada. La interfaz no necesita instalar nada si tu `python3` ya trae Tk 8.6+ (como el instalador de python.org). El de Homebrew no lo trae: elige una opción.
 
 **PyQt6**, en un entorno virtual (Homebrew no permite `pip3 install` global):
 
@@ -209,15 +213,25 @@ cp "$SRC/appmanifest_<ID>.acf" "$DST/"
 python3 app.py
 ```
 
-- Busca wrappers en `~/Applications`.
-- Muestra `user.reg`, el usuario de Windows y si `wineserver` / Steam están activos.
-- Activa `DisableHWAcceleration` y gestiona `DllOverrides` (`native,builtin`). **Se niega a escribir con `wineserver` activo** y guarda `user.reg.bak` antes de cada cambio (las copias anteriores se conservan con fecha).
-- Abre el wrapper, `Configure.app` o `steamapps/common`; cierra el `wineserver` de ese wrapper; lanza un `.exe` o crea un `.command` en el Escritorio.
-- Pestaña **Modo IA** para copiar tu estado a ChatGPT, Claude u otra IA.
+Arriba se elige el wrapper (busca en `~/Applications`) y se ve `user.reg`, el usuario de Windows y si `wineserver` / Steam están activos. Debajo, nueve pestañas:
+
+| Pestaña | Para qué |
+|---|---|
+| **Setup** | Checklist «desde cero hasta jugar»: Apple Silicon y Rosetta, Homebrew y Sikarugir Creator, wrapper, `user.reg`, renderizador y `wineserver`. Cada paso dice `OK`, `Falta` o `Aviso` y ofrece una acción |
+| **Biblioteca** | Carpetas con wrappers y `.exe` internos, notas, iconos |
+| **Registro** | `DisableHWAcceleration` y `DllOverrides` (`native,builtin`) |
+| **Snapshots** | Puntos de control de `user.reg` |
+| **Recetas** | Aplicar, importar y exportar configuraciones en JSON |
+| **Acciones** | Abrir el wrapper, `Configure.app` o `steamapps/common`; cerrar su `wineserver`; lanzar un `.exe` o crear un `.command` |
+| **Doctor** | Busca fallos conocidos y ofrece arreglos seguros |
+| **Herramientas** | Páginas oficiales de Steam, .NET, Visual C++, DirectX y Sikarugir; ejecutar un instalador que ya hayas descargado |
+| **Modo IA** | Copiar tu estado a ChatGPT, Claude u otra IA |
+
+La app **se niega a escribir en `user.reg` con `wineserver` activo** y guarda `user.reg.bak` antes de cada cambio (las copias anteriores se conservan con fecha).
 
 Usa PyQt6 si está instalado y, si no, Tkinter 8.6+. Si no tiene ninguno, te dice qué instalar.
 
-Diagnóstico sin ventanas (solo lectura):
+Sin ventanas:
 
 ```bash
 python3 app.py --status
@@ -226,6 +240,44 @@ python3 app.py --status
 ```bash
 python3 app.py --status --json
 ```
+
+```bash
+python3 app.py --doctor
+```
+
+```bash
+python3 app.py --doctor --json
+```
+
+`--status` es de solo lectura. `--doctor` también: solo informa (los arreglos se hacen desde la pestaña). Sale con código `1` si encuentra algún error y `0` si solo hay avisos o nada.
+
+## Biblioteca, snapshots, recetas y Doctor
+
+Todo lo que la app guarda va a `~/.config/sikarugir-steam-manager/` (cámbialo con la variable `SSM_CONFIG_DIR`), nunca dentro del repositorio.
+
+### Biblioteca e iconos
+
+- Carpetas iniciales: `Juegos`, `Utilidades` y `Pruebas`; puedes crear, renombrar y quitar las que quieras.
+- Añade wrappers `.app` o `.exe` que estén dentro de `drive_c`. **Quitar** solo olvida la entrada: no borra archivos.
+- Cada entrada admite notas, el backend que mejor rinde (DXMT, D3DMetal o DXVK) y variables de entorno. Las variables se usan **al lanzar un `.exe`** desde la app y en los `.command` que crees; no al abrir el wrapper entero.
+- **Cambiar icono**: elige un `.png` (o, con PyQt6, arrástralo sobre la fila). Se convierte con `sips` e `iconutil`, que vienen con macOS. El icono original se guarda y **Restaurar icono** lo recupera. Finder puede tardar en refrescarlo.
+
+### Snapshots
+
+**Guardar snapshot** copia `user.reg` entero con nombre y fecha. Al elegir uno se ven los cambios en `Avalon.Graphics` y `DllOverrides` desde entonces. **Restaurar** sustituye el archivo completo (no solo esas claves), exige `wineserver` cerrado y deja el anterior en `user.reg.bak`.
+
+### Recetas
+
+Un JSON con `name`, `description`, `backend`, `disable_hw_acceleration`, `dll_overrides` y `env`. Nunca binarios. Máximo: 80 caracteres de nombre, 500 de descripción y 64 overrides. Ejemplo en [recipes/dotnet-wpf-app.json](recipes/dotnet-wpf-app.json).
+
+- Antes de aplicar se muestra lo que va a cambiar; si el registro cambia, se guarda un snapshot.
+- Solo se admiten ciertas variables (`Logging__*`, `DXVK_*`, `DXMT_*`, `D3DM_*`, `WINEMSYNC`, `WINEESYNC`, `WINEDEBUG`, `MTL_HUD_ENABLED`, `ROSETTA_ADVERTISE_AVX`, `DOTNET_gcServer`, `DOTNET_TieredCompilation`): una receta de un tercero no puede cambiar `PATH` ni inyectar librerías. Se guardan en la biblioteca.
+- El backend **no** se cambia solo: la app te avisa para que lo elijas en `Configure.app`.
+- Exportar incluye los overrides `native,builtin` que no sean runtimes instalados por winetricks.
+
+### Doctor
+
+Comprueba Rosetta 2, el formato y los escapes de `user.reg`, wrappers fuera de `~/Applications`, permisos del lanzador, un `wineserver` que sigue vivo sin programas y que haya interfaz gráfica. Los arreglos (dar permiso, restaurar `user.reg.bak`, cerrar `wineserver`) piden confirmación si pueden hacer perder algo. **Enviar diagnóstico a Modo IA** copia el informe con el contexto para pegarlo en ChatGPT o Claude; revísalo antes, contiene tu usuario de Windows.
 
 ## Árbol de decisiones: «Si pasa X → haz Y»
 
@@ -257,7 +309,7 @@ python3 app.py --status --json
 
 - Agentes con terminal o Computer Use: [AGENTS.md](AGENTS.md).
 - ChatGPT, Claude u otra IA de chat: copia el prompt de [AI_PROMPT.md](AI_PROMPT.md).
-- Lo más rápido: en la app, **Modo IA → Generar contexto → Copiar al portapapeles**. Incluye el estado real de tu wrapper (revísalo antes de pegarlo: contiene tu nombre de usuario de Windows).
+- Lo más rápido: en la app, **Doctor → Enviar diagnóstico a Modo IA**, o **Modo IA → Generar contexto → Copiar al portapapeles**. Incluye el estado real de tu wrapper (revísalo antes de pegarlo: contiene tu nombre de usuario de Windows).
 
 Resumen del prompt:
 
@@ -267,6 +319,7 @@ Resumen del prompt:
 
 - [FAQ.md](FAQ.md): problemas reales y soluciones.
 - [LESSONS_LEARNED.md](LESSONS_LEARNED.md): qué pasó, qué falló y conclusiones.
+- [CHANGELOG.md](CHANGELOG.md): versiones.
 
 ## Desarrollo
 
@@ -276,7 +329,22 @@ python3 -m unittest discover -s tests
 
 Las pruebas usan wrappers falsos en carpetas temporales; no tocan los tuyos. Las de cada interfaz se saltan si falta PyQt6 o Tk 8.6+.
 
-**Qué está comprobado y qué no.** En macOS 27 (Apple Silicon): las pruebas automáticas, las dos interfaces (con un wrapper falso) y `--status` sobre un wrapper real (solo lectura). **No** se han ejecutado contra una instalación real el lanzamiento de `.exe`, el cierre de `wineserver` ni una copia completa desde CrossOver: esas rutas solo se han probado con wrappers falsos. Los pasos de instalación de .NET y Steam se basan en la ayuda del propio lanzador.
+## Qué está probado y qué no
+
+Probado en macOS 27 (Apple Silicon), versión 2.0.0:
+
+| Función | Wrapper falso (carpeta temporal) | Wrapper real |
+|---|---|---|
+| Editar `user.reg`, snapshots, restaurar, aplicar recetas | Sí | **Pendiente** |
+| `--status`, `--doctor`, formato de `user.reg` | Sí | Sí, solo lectura |
+| Leer renderizador e icono declarado, exportar receta | Sí | Sí, solo lectura |
+| Cambiar y restaurar icono (`sips` + `iconutil` reales) | Sí | **Pendiente** (incluido cómo lo muestra Finder) |
+| Lanzar `.exe` e instaladores, variables de entorno | Sí, sin ejecutar Wine | **Pendiente** |
+| Cerrar `wineserver` | Sí, simulado | **Pendiente** |
+| Copiar un juego desde CrossOver | Sí | **Pendiente** |
+| Interfaces PyQt6 y Tkinter | Sí, pruebas y revisión visual | No |
+
+Los pasos de instalación de .NET y Steam se basan en la ayuda del propio lanzador. Haz un snapshot antes de probar algo nuevo en tu wrapper.
 
 ## Licencia
 
@@ -284,4 +352,4 @@ Las pruebas usan wrappers falsos en carpetas temporales; no tocan los tuyos. Las
 
 ## English summary
 
-**Sikarugir Steam Manager** helps you set up and debug Windows Steam wrappers on Apple Silicon Macs with Sikarugir, a free alternative to CrossOver. It ships a small dark-themed Python GUI (PyQt6 with a Tkinter fallback), a safe `user.reg` editor that refuses to write while `wineserver` is running and always backs up first, a script that copies installed games from CrossOver bottles without re-downloading, a read-only `--status [--json]` diagnostic, and instructions for AI agents. Golden rules: launch through `Contents/MacOS/Sikarugir` (never `wine/bin/wine`), edit the registry only when Wine is stopped, and look for wrappers in `~/Applications`. Documentation is in Spanish. MIT licensed. Unofficial project; no third-party binaries included.
+**Sikarugir Steam Manager** helps you set up and debug Windows Steam wrappers on Apple Silicon Macs with Sikarugir, a free alternative to CrossOver. It ships a small dark-themed Python GUI (PyQt6 with a Tkinter fallback), a safe `user.reg` editor that refuses to write while `wineserver` is running and always backs up first, a script that copies installed games from CrossOver bottles without re-downloading, read-only `--status [--json]` and `--doctor [--json]` diagnostics, and instructions for AI agents. Version 2 adds a setup checklist, a library with folders and custom icons, `user.reg` snapshots, shareable JSON recipes and links to official downloads. Writing to real wrappers is still untested; see the table above. Golden rules: launch through `Contents/MacOS/Sikarugir` (never `wine/bin/wine`), edit the registry only when Wine is stopped, and look for wrappers in `~/Applications`. Documentation is in Spanish. MIT licensed. Unofficial project; no third-party binaries included.

@@ -10,6 +10,8 @@ Objetivo: configurar o depurar un wrapper de Steam (Sikarugir) en macOS Apple Si
 - **NO** abras Steam hasta que termine cualquier copia de juegos (`cp -R`).
 - Los wrappers están en `~/Applications/`, no en `/Applications/`.
 - **NO** escribas contraseñas, códigos de Steam Guard ni datos de pago: los introduce la persona.
+- Antes de cambiar el registro de un wrapper que funciona, guarda un snapshot (pestaña **Snapshots**).
+- **NO** importes una receta sin mostrar a la persona lo que va a cambiar.
 - Pide confirmación antes de cerrar procesos (se pierde el progreso sin guardar), borrar o sobrescribir.
 - `pkill -f wineserver` cierra también CrossOver y otros wrappers: avísalo antes.
 
@@ -23,12 +25,16 @@ Objetivo: configurar o depurar un wrapper de Steam (Sikarugir) en macOS Apple Si
 | 4 | `ls -d ~/Applications/*.app` | incluye el wrapper | Crearlo (README) |
 | 5 | `python3 app.py --status --json` | JSON, código 0 | Código 2: ruta errónea, usa `--wrapper` |
 
-El paso 5 es de solo lectura. En el JSON las rutas son absolutas.
+| 6 | `python3 app.py --doctor --json` | `summary.error` = `0` | Lee `findings`; cada uno trae `level`, `detail` y `fix` |
+
+Los pasos 5 y 6 son de solo lectura. En el JSON de `--status` las rutas son absolutas. `--doctor` sale con código `1` si hay errores y funciona aunque no haya wrapper.
 
 ## Si usas Computer Use
 
 - Prefiere `python3 app.py --status --json` para leer el estado: es más fiable que mirar la ventana.
-- La interfaz **PyQt6** expone sus controles a accesibilidad. La de **Tkinter** no: habría que pulsar por coordenadas con la ventana en primer plano. Verifica cada clic releyendo `--status`.
+- La interfaz **PyQt6** expone pestañas, botones y listas a accesibilidad. En las tarjetas, cada botón se llama acción + elemento (p. ej. `Abrir página oficial Steam`). En las listas, comprueba que la fila quede resaltada antes de pulsar: los botones solo actúan sobre la fila seleccionada.
+- La de **Tkinter** no expone nada: habría que pulsar por coordenadas con la ventana en primer plano (los clics en segundo plano no cambian de pestaña). Arrastrar un PNG para cambiar un icono solo funciona en PyQt6.
+- Verifica cada clic releyendo `--status` o `--doctor`.
 
 ## Pasos y verificación
 
@@ -54,6 +60,7 @@ El paso 5 es de solo lectura. En el JSON las rutas son absolutas.
 
 ## Árbol de decisiones
 
+- SI no sabes qué falla → `python3 app.py --doctor --json`.
 - SI no está Rosetta 2 → `softwareupdate --install-rosetta --agree-to-license`.
 - SI Sikarugir Creator no responde al elegir motor → trae la ventana al frente (o pide un clic manual) y usa la plantilla y motor ya descargados (`~/Library/Application Support/Sikarugir/`).
 - SI `wine/bin/wine` da `EXIT=1` o `err:sync:msync_init` → usa `Contents/MacOS/Sikarugir`.
@@ -66,4 +73,4 @@ El paso 5 es de solo lectura. En el JSON las rutas son absolutas.
 
 ## Al terminar
 
-Informa de qué cambiaste, dónde está la copia de seguridad y cómo deshacerlo. Más detalles en [FAQ.md](FAQ.md).
+Informa de qué cambiaste, dónde está la copia de seguridad (`user.reg.bak` o el snapshot) y cómo deshacerlo. Más detalles en [FAQ.md](FAQ.md).

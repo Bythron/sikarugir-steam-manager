@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from . import core
+
 
 def tilde(path) -> str:
     """Sustituye la carpeta personal por ~ para no filtrar el nombre de usuario en rutas."""
@@ -17,9 +19,7 @@ def _yes(value) -> str:
 
 def _overrides(values: dict) -> str:
     # winetricks añade decenas de runtimes de Visual C++ y DirectX: se cuentan, no se listan.
-    noise = ("api-ms-win-", "atl", "msvc", "ucrtbase", "vcomp", "vcruntime", "concrt", "mfc", "vcamp", "vccorlib",
-             "d3dcompiler_", "d3dx", "x3daudio", "xapofx", "xaudio", "xactengine")
-    shown = ["{}={}".format(k, v) for k, v in sorted(values.items()) if not k.lstrip("*").startswith(noise)]
+    shown = ["{}={}".format(k, v) for k, v in sorted(values.items()) if not core.is_runtime_dll(k)]
     hidden = len(values) - len(shown)
     text = ", ".join(shown) if shown else "ninguno destacable"
     if hidden:

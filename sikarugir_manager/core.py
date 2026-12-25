@@ -23,6 +23,10 @@ TEMPLATE = Path(__file__).resolve().parent.parent / "scripts" / "launch_exe.sh.t
 ENCODING = "latin-1"
 
 
+_RUNTIME_DLLS = ("api-ms-win-", "atl", "msvc", "ucrtbase", "vcomp", "vcruntime", "concrt", "mfc", "vcamp",
+                 "vccorlib", "d3dcompiler_", "d3dx", "x3daudio", "xapofx", "xaudio", "xactengine")
+
+
 class ManagerError(Exception):
     """Error con un mensaje que se puede mostrar tal cual a la persona usuaria."""
 
@@ -40,6 +44,47 @@ class WineState:
     @property
     def running(self) -> bool:
         return bool(self.own_pids)
+
+
+def is_runtime_dll(name: str) -> bool:
+    """Runtimes de Visual C++ / DirectX que winetricks añade por decenas."""
+    return name.lower().lstrip("*").startswith(_RUNTIME_DLLS)
+
+
+def config_dir() -> Path:
+    override = os.environ.get("SSM_CONFIG_DIR")
+    return Path(override) if override else Path.home() / ".config" / "sikarugir-steam-manager"
+
+
+def check_env(env) -> dict:
+    """Valida la sintaxis de unas variables de entorno {nombre: valor}."""
+    if not isinstance(env, dict):
+        raise ManagerError("Las variables de entorno deben ser un objeto {nombre: valor}.")
+    for name, value in env.items():
+        if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name):
+            raise ManagerError("Nombre de variable no válido: {!r}".format(name))
+        if not isinstance(value, str) or any(c in value for c in "\r\n\0"):
+            raise ManagerError("Valor no válido para {} (texto de una sola línea).".format(name))
+    return dict(env)
+
+
+def private_dir(path: Path) -> Path:
+    path.mkdir(parents=True, exist_ok=True)
+    path.chmod(0o700)
+    return path
+
+
+def atomic_write(path: Path, data: bytes, mode: int = 0o600):
+    """Escribe por completo o no escribe: nunca deja un archivo a medias."""
+    handle, temporary = tempfile.mkstemp(dir=str(path.parent), prefix=".ssm-")
+    try:
+        with os.fdopen(handle, "wb") as out:
+            out.write(data)
+        os.chmod(temporary, mode)
+        os.replace(temporary, str(path))
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
 
 
 class Wrapper:
@@ -260,32 +305,35 @@ def backup_registry(wrapper: Wrapper) -> Path:
     return backup
 
 
-def _edit_registry(wrapper: Wrapper, section: str, name: str, raw, state=None) -> bool:
-    """Aplica un cambio con todas las salvaguardas. Devuelve False si no había nada que cambiar."""
-    wrapper.require()
+def ensure_stopped(wrapper: Wrapper, state=None):
     state = wine_state(wrapper) if state is None else state
     if state.running:
         raise WineRunningError(
             "wineserver está activo: Wine sobrescribiría user.reg al cerrarse. "
             "Cierra el wrapper (o usa 'Cerrar wineserver') y repite."
         )
+
+
+def write_registry(wrapper: Wrapper, text: str, state=None, repair: bool = False) -> bool:
+    """Sustituye user.reg con copia previa. repair permite partir de un archivo dañado."""
+    wrapper.require()
+    ensure_stopped(wrapper, state)
     before = wrapper.read_reg()
-    if not before.startswith("WINE REGISTRY"):
+    if not repair and not before.startswith("WINE REGISTRY"):
         raise ManagerError("user.reg está vacío o dañado; restaura user.reg.bak antes de editar.")
-    after = set_value(before, section, name, raw)
-    if after == before:
+    if not text.startswith("WINE REGISTRY"):
+        raise ManagerError("El contenido nuevo no es un registro de Wine; no se ha escrito nada.")
+    if text == before:
         return False
     backup_registry(wrapper)
-    handle, temporary = tempfile.mkstemp(dir=str(wrapper.prefix), prefix=".user.reg.")
-    try:
-        with os.fdopen(handle, "wb") as out:
-            out.write(after.encode(ENCODING))
-        os.chmod(temporary, wrapper.user_reg.stat().st_mode & 0o777)
-        os.replace(temporary, str(wrapper.user_reg))
-    finally:
-        if os.path.exists(temporary):
-            os.unlink(temporary)
+    atomic_write(wrapper.user_reg, text.encode(ENCODING), wrapper.user_reg.stat().st_mode & 0o777)
     return True
+
+
+def _edit_registry(wrapper: Wrapper, section: str, name: str, raw, state=None) -> bool:
+    """Aplica un cambio. Devuelve False si no había nada que cambiar."""
+    wrapper.require()
+    return write_registry(wrapper, set_value(wrapper.read_reg(), section, name, raw), state)
 
 
 def set_hwaccel_disabled(wrapper: Wrapper, disabled: bool, state=None) -> bool:
@@ -320,6 +368,27 @@ def _open(target: Path, what: str):
         raise ManagerError("No se pudo abrir {}: {}".format(what, error))
 
 
+def open_path(path):
+    _open(Path(path).expanduser(), "la ruta")
+
+
+def reveal_path(path):
+    """Muestra el elemento seleccionado en Finder, sin abrirlo."""
+    try:
+        subprocess.run(["/usr/bin/open", "-R", str(path)], check=True, capture_output=True)
+    except (OSError, subprocess.CalledProcessError) as error:
+        raise ManagerError("No se pudo abrir Finder: {}".format(error))
+
+
+def open_url(url: str):
+    if not url.startswith("https://"):
+        raise ManagerError("Solo se abren direcciones https.")
+    try:
+        subprocess.run(["/usr/bin/open", url], check=True, capture_output=True)
+    except (OSError, subprocess.CalledProcessError) as error:
+        raise ManagerError("No se pudo abrir el navegador: {}".format(error))
+
+
 def open_wrapper(wrapper: Wrapper):
     _open(wrapper.path, "el wrapper")
 
@@ -342,17 +411,17 @@ def _require_exe(wrapper: Wrapper, exe) -> Path:
     return exe
 
 
-def launch_exe(wrapper: Wrapper, exe):
+def launch_exe(wrapper: Wrapper, exe, env=None):
     exe = _require_exe(wrapper, exe)
     subprocess.Popen(
         [str(wrapper.launcher), str(exe)],
-        env=dict(os.environ, **{LOG_ENV: "None"}),
+        env=dict(os.environ, **dict({LOG_ENV: "None"}, **check_env(env or {}))),
         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         start_new_session=True,
     )
 
 
-def command_script(wrapper_path, exe) -> str:
+def command_script(wrapper_path, exe, env=None) -> str:
     text = TEMPLATE.read_text(encoding="utf-8")
     for placeholder, value in (("__WRAPPER__", wrapper_path), ("__EXE__", exe)):
         name = placeholder.strip("_")
@@ -360,16 +429,19 @@ def command_script(wrapper_path, exe) -> str:
         if line not in text:
             raise ManagerError("La plantilla no contiene la línea {}".format(line.strip()))
         text = text.replace(line, "{}={}\n".format(name, shlex.quote(str(value))), 1)
-    return text
+    exports = "".join(
+        "export {}={}\n".format(key, shlex.quote(value)) for key, value in sorted(check_env(env or {}).items())
+    )
+    return text.replace("# __EXTRA_ENV__\n", exports, 1)
 
 
-def write_command_file(wrapper: Wrapper, exe, folder=None, overwrite=False) -> Path:
+def write_command_file(wrapper: Wrapper, exe, folder=None, overwrite=False, env=None) -> Path:
     exe = _require_exe(wrapper, exe)
     folder = Path(folder) if folder else Path.home() / "Desktop"
     target = folder / "Lanzar {}.command".format(exe.stem)
     if target.exists() and not overwrite:
         raise FileExistsError(str(target))
-    target.write_text(command_script(wrapper.path, exe), encoding="utf-8")
+    target.write_text(command_script(wrapper.path, exe, env), encoding="utf-8")
     target.chmod(0o755)
     return target
 

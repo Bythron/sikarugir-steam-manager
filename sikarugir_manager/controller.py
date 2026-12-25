@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from . import ai, core
+from . import ai, core, library
 
 BG = "#0A0B10"
 PANEL = "#171821"
@@ -13,7 +13,8 @@ MUTED = "#8A8FA3"
 
 
 class Controller:
-    def __init__(self, path=None):
+    def __init__(self, path=None, config=None):
+        self.config = config
         self.wrapper = None
         self.status = None
         self.wrappers = [str(p) for p in core.find_wrappers()]
@@ -31,6 +32,13 @@ class Controller:
     def refresh(self):
         if self.wrapper:
             self.status = core.status(self.wrapper)
+
+    def library(self) -> library.Library:
+        """Se relee cada vez para que todas las pestañas vean lo mismo."""
+        return library.Library(self.config)
+
+    def env_for(self, exe) -> dict:
+        return self.library().env_for(self.need_wrapper().path, exe)
 
     def need_wrapper(self) -> core.Wrapper:
         if not self.wrapper:

@@ -4,6 +4,7 @@
   python3 app.py                  abre la interfaz (PyQt6 o, si no está, Tkinter 8.6+)
   python3 app.py --status         imprime el estado, sin interfaz gráfica
   python3 app.py --status --json  lo mismo, en JSON
+  python3 app.py --doctor         busca problemas conocidos (también con --json)
 """
 
 from __future__ import annotations
@@ -16,7 +17,7 @@ import sys
 if sys.version_info < (3, 9):
     sys.exit("Se necesita Python 3.9 o posterior.")
 
-from sikarugir_manager import ai, core  # noqa: E402
+from sikarugir_manager import ai, core, doctor  # noqa: E402
 
 
 
@@ -45,6 +46,24 @@ def print_status(path, as_json) -> int:
         for tip in ai.advice(report):
             print("-> " + tip)
     return 0
+
+
+def print_doctor(path, as_json) -> int:
+    """Funciona también sin wrapper: es justo cuando más falta hace."""
+    try:
+        wrapper = pick_wrapper(path)
+    except core.ManagerError:
+        wrapper = None
+    try:
+        findings = doctor.run(wrapper)
+    except (core.ManagerError, OSError) as error:
+        print(error, file=sys.stderr)
+        return 2
+    if as_json:
+        print(json.dumps(doctor.to_dict(findings), indent=2, ensure_ascii=False))
+    else:
+        print(doctor.report_text(findings))
+    return doctor.exit_code(findings)
 
 
 def tk_version():
@@ -90,11 +109,14 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Gestor de wrappers de Sikarugir para Steam.")
     parser.add_argument("--wrapper", help="ruta al .app (por defecto se busca en ~/Applications)")
     parser.add_argument("--status", action="store_true", help="diagnóstico en consola, solo lectura")
-    parser.add_argument("--json", action="store_true", help="con --status, salida JSON")
+    parser.add_argument("--doctor", action="store_true", help="diagnóstico de problemas conocidos")
+    parser.add_argument("--json", action="store_true", help="con --status o --doctor, salida JSON")
     parser.add_argument("--ui", choices=["qt", "tk"], help="fuerza la interfaz gráfica")
     args = parser.parse_args(argv)
-    if args.json and not args.status:
-        parser.error("--json requiere --status")
+    if args.json and not (args.status or args.doctor):
+        parser.error("--json requiere --status o --doctor")
+    if args.doctor:
+        return print_doctor(args.wrapper, args.json)
     if args.status:
         return print_status(args.wrapper, args.json)
     return run_gui(args.wrapper, args.ui)

@@ -25,6 +25,8 @@ fail() {
 
 # Evita los cierres de apps .NET/WPF provocados por EventLog.
 export Logging__EventLog__LogLevel__Default=None
+# Variables extra de la biblioteca (app.py las añade aquí):
+# __EXTRA_ENV__
 
 # No usar Contents/SharedSupport/wine/bin/wine: no hereda el entorno de Sikarugir.
 exec "$LAUNCHER" "$EXE"
