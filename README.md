@@ -331,13 +331,13 @@ Las pruebas usan wrappers falsos en carpetas temporales; no tocan los tuyos. Las
 
 ## Qué está probado y qué no
 
-Probado en macOS 27 (Apple Silicon) con la versión 2.0.0 y sus correcciones posteriores ([CHANGELOG](CHANGELOG.md)):
+Probado en macOS 27 (Apple Silicon) con la versión 2.0.1 ([CHANGELOG](CHANGELOG.md)):
 
 | Función | Wrapper falso (carpeta temporal) | Wrapper real |
 |---|---|---|
 | Snapshot, añadir un override y restaurar (`user.reg` idéntico byte a byte) | Sí | Sí |
 | Lanzar un `.exe` (el `notepad.exe` de Wine) | Sí, sin Wine | Sí |
-| Detectar `wineserver` activo, bloquear la escritura y cerrarlo sin dejar procesos | Sí, simulado | Sí (con la corrección posterior a 2.0.0) |
+| Detectar `wineserver` activo, bloquear la escritura y cerrarlo sin dejar procesos | Sí, simulado | Sí (desde 2.0.1) |
 | `--status`, `--doctor`, formato de `user.reg` | Sí | Sí |
 | Leer renderizador e icono declarado, exportar receta | Sí | Sí, solo lectura |
 | Activar `DisableHWAcceleration`, quitar overrides, aplicar recetas | Sí | **Pendiente** |

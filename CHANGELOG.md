@@ -2,11 +2,11 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones según [SemVer](https://semver.org/lang/es/).
 
-## [Sin publicar]
+## [2.0.1] - 2026-12-25
 
 ### Corregido
 
-- **Cerrar wineserver** terminaba a la fuerza y dejaba procesos de Windows sueltos: el `wineserver` del wrapper no arrancaba con `-k` sin la ruta a sus librerías (`libinotify.0.dylib`).
+- **Cerrar wineserver** terminaba a la fuerza y dejaba procesos de Windows sueltos: el `wineserver -k` del wrapper no arrancaba sin la ruta a sus librerías en `Contents/Frameworks` (`libinotify.0.dylib`).
 - El **Doctor** decía que `wineserver` seguía vivo sin programas cuando había un `.exe` lanzado por su ruta de macOS.
 
 ### Probado en un wrapper real
