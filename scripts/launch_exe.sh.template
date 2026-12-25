@@ -1,0 +1,30 @@
+#!/bin/bash
+# Lanza un .exe dentro de un wrapper de Sikarugir usando su lanzador oficial.
+# app.py genera los .command a partir de esta plantilla. Para usarla a mano:
+# cópiala como "Mi juego.command", sustituye las dos líneas marcadas y ejecuta
+# chmod +x "Mi juego.command"
+
+WRAPPER=__WRAPPER__
+EXE=__EXE__
+
+case "$WRAPPER" in __*__) WRAPPER="$HOME/Applications/SteamSikarugir.app" ;; esac
+case "$EXE" in __*__) EXE="${1:-}" ;; esac
+
+LAUNCHER="$WRAPPER/Contents/MacOS/Sikarugir"
+
+fail() {
+    echo "Error: $1" >&2
+    echo "Pulsa Intro para cerrar." >&2
+    read -r _ || true
+    exit 1
+}
+
+[ -x "$LAUNCHER" ] || fail "no existe el lanzador: $LAUNCHER"
+[ -n "$EXE" ] || fail "indica la ruta absoluta de un .exe (edita EXE o pásala como argumento)."
+[ -f "$EXE" ] || fail "no existe el archivo: $EXE"
+
+# Evita los cierres de apps .NET/WPF provocados por EventLog.
+export Logging__EventLog__LogLevel__Default=None
+
+# No usar Contents/SharedSupport/wine/bin/wine: no hereda el entorno de Sikarugir.
+exec "$LAUNCHER" "$EXE"

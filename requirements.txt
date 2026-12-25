@@ -1,0 +1,4 @@
+# OPCIONAL si tu Python ya trae Tkinter con Tk 8.6+ (no vale el Tk 8.5 de
+# /usr/bin/python3). En caso contrario, instálalo para tener interfaz.
+# El modo --status no necesita ninguna dependencia.
+PyQt6>=6.5
