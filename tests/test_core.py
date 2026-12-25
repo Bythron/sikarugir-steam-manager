@@ -3,6 +3,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -157,6 +158,23 @@ class StopWineserver(Base):
         self.assertIn("SIGTERM", core.stop_wineserver(self.wrapper, timeout=3))
         self.assertFalse(core.wine_state(self.wrapper).running)
         self.assertEqual(core.stop_wineserver(self.wrapper), "wineserver ya estaba detenido.")
+
+
+    def test_dash_k_can_load_the_wrapper_libraries(self):
+        # Suelto, el wineserver real muere con «Library not loaded: libinotify» y -k no hace nada.
+        fake = self.wrapper.wineserver
+        fake.parent.mkdir(parents=True)
+        fake.write_text("")
+        fake.chmod(0o755)
+        states = [core.WineState(own_pids=[1])]
+        with mock.patch.object(core, "wine_state", lambda *_: states.pop() if states else core.WineState()), \
+                mock.patch.object(core.subprocess, "run") as run:
+            self.assertEqual(core.stop_wineserver(self.wrapper), "wineserver detenido.")
+        env = run.call_args.kwargs["env"]
+        folders = env["DYLD_FALLBACK_LIBRARY_PATH"].split(":")
+        self.assertIn(str(self.wrapper.contents / "Frameworks"), folders)
+        self.assertIn(str(self.wrapper.contents / "SharedSupport" / "wine" / "lib"), folders)
+        self.assertEqual(env["WINEPREFIX"], str(self.wrapper.prefix))
 
 
 class Reports(Base):

@@ -125,8 +125,10 @@ def _registry_finding(wrapper: core.Wrapper) -> Finding:
 def _wineserver_findings(wrapper: core.Wrapper, env: Env) -> list:
     state = core.wine_state(wrapper, env.processes)
     findings = []
+    # Un programa sale como «C:\...» o, si se lanzó por su ruta de macOS, como «/.../prefix/.../x.exe».
     programs = [c for _pid, c in env.processes
-                if re.match(r"[A-Za-z]:\\", c) and not any(name in c.lower() for name in _SYSTEM_EXES)]
+                if (re.match(r"[A-Za-z]:\\", c) or (str(wrapper.path) in c and ".exe" in c.lower()))
+                and not any(name in c.lower() for name in _SYSTEM_EXES)]
     if state.running and not programs and not state.other_pids:
         findings.append(Finding("wineserver", "warn", "wineserver sigue vivo sin ningún programa",
                                 "Puede estar colgado (o a punto de cerrarse solo).",

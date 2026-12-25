@@ -27,6 +27,7 @@ W="$HOME/Applications/SteamSikarugir.app"
 15. [Las variables de la biblioteca o de una receta no se aplican](#15-las-variables-de-la-biblioteca-o-de-una-receta-no-se-aplican)
 16. [El Doctor dice que `wineserver` sigue vivo sin programas](#16-el-doctor-dice-que-wineserver-sigue-vivo-sin-programas)
 17. [La app dice que no puede leer `library.json`](#17-la-app-dice-que-no-puede-leer-libraryjson)
+18. [Quedan procesos `.exe` después de cerrar Wine](#18-quedan-procesos-exe-después-de-cerrar-wine)
 
 ## 1. `EXIT=1` silencioso o `err:sync:msync_init`
 
@@ -196,3 +197,15 @@ El archivo está dañado. La app no lo sobrescribe para que no pierdas las notas
 ```bash
 mv ~/.config/sikarugir-steam-manager/library.json ~/.config/sikarugir-steam-manager/library.roto.json
 ```
+
+## 18. Quedan procesos `.exe` después de cerrar Wine
+
+**Causa:** si `wineserver` se cierra a la fuerza (`pkill`, SIGTERM), sus programas (`winedevice.exe`, `services.exe`…) pueden quedar sueltos. El `wineserver` del wrapper tampoco arranca suelto para un `-k` ordenado: falla con `Library not loaded: @rpath/libinotify.0.dylib`.
+
+**Solución:** usa **Cerrar wineserver** en la app, o dale la ruta de librerías del wrapper:
+
+```bash
+DYLD_FALLBACK_LIBRARY_PATH="$W/Contents/Frameworks:$W/Contents/SharedSupport/wine/lib" WINEPREFIX="$W/Contents/SharedSupport/prefix" "$W/Contents/SharedSupport/wine/bin/wineserver" -k
+```
+
+Los que ya estén sueltos se cierran desde **Monitor de Actividad** (o reiniciando el Mac).

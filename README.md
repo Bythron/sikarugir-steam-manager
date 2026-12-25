@@ -297,7 +297,7 @@ Comprueba Rosetta 2, el formato y los escapes de `user.reg`, wrappers fuera de `
 
 **Registro**
 
-- Si **`user.reg` aparece vacío, `grep` no encuentra nada o se pierden cambios** → cierra el wrapper, ejecuta `pkill -f wineserver` (cierra *todos* los wineserver, también los de CrossOver), copia a `.bak` y reescribe.
+- Si **`user.reg` aparece vacío, `grep` no encuentra nada o se pierden cambios** → cierra el wrapper, ejecuta `pkill -f wineserver` (cierra *todos* los wineserver, también los de CrossOver, y puede dejar [procesos sueltos](FAQ.md#18-quedan-procesos-exe-después-de-cerrar-wine)), copia a `.bak` y reescribe.
 
 **Juegos**
 
@@ -331,18 +331,20 @@ Las pruebas usan wrappers falsos en carpetas temporales; no tocan los tuyos. Las
 
 ## Qué está probado y qué no
 
-Probado en macOS 27 (Apple Silicon), versión 2.0.0:
+Probado en macOS 27 (Apple Silicon) con la versión 2.0.0 y sus correcciones posteriores ([CHANGELOG](CHANGELOG.md)):
 
 | Función | Wrapper falso (carpeta temporal) | Wrapper real |
 |---|---|---|
-| Editar `user.reg`, snapshots, restaurar, aplicar recetas | Sí | **Pendiente** |
-| `--status`, `--doctor`, formato de `user.reg` | Sí | Sí, solo lectura |
+| Snapshot, añadir un override y restaurar (`user.reg` idéntico byte a byte) | Sí | Sí |
+| Lanzar un `.exe` (el `notepad.exe` de Wine) | Sí, sin Wine | Sí |
+| Detectar `wineserver` activo, bloquear la escritura y cerrarlo sin dejar procesos | Sí, simulado | Sí (con la corrección posterior a 2.0.0) |
+| `--status`, `--doctor`, formato de `user.reg` | Sí | Sí |
 | Leer renderizador e icono declarado, exportar receta | Sí | Sí, solo lectura |
+| Activar `DisableHWAcceleration`, quitar overrides, aplicar recetas | Sí | **Pendiente** |
 | Cambiar y restaurar icono (`sips` + `iconutil` reales) | Sí | **Pendiente** (incluido cómo lo muestra Finder) |
-| Lanzar `.exe` e instaladores, variables de entorno | Sí, sin ejecutar Wine | **Pendiente** |
-| Cerrar `wineserver` | Sí, simulado | **Pendiente** |
+| Instaladores descargados, variables de entorno, `.command` | Sí, sin Wine | **Pendiente** |
 | Copiar un juego desde CrossOver | Sí | **Pendiente** |
-| Interfaces PyQt6 y Tkinter | Sí, pruebas y revisión visual | No |
+| Interfaces PyQt6 y Tkinter | Sí, pruebas y revisión visual | Solo PyQt6: botones pulsados por código, sin pantalla |
 
 Los pasos de instalación de .NET y Steam se basan en la ayuda del propio lanzador. Haz un snapshot antes de probar algo nuevo en tu wrapper.
 
@@ -352,4 +354,4 @@ Los pasos de instalación de .NET y Steam se basan en la ayuda del propio lanzad
 
 ## English summary
 
-**Sikarugir Steam Manager** helps you set up and debug Windows Steam wrappers on Apple Silicon Macs with Sikarugir, a free alternative to CrossOver. It ships a small dark-themed Python GUI (PyQt6 with a Tkinter fallback), a safe `user.reg` editor that refuses to write while `wineserver` is running and always backs up first, a script that copies installed games from CrossOver bottles without re-downloading, read-only `--status [--json]` and `--doctor [--json]` diagnostics, and instructions for AI agents. Version 2 adds a setup checklist, a library with folders and custom icons, `user.reg` snapshots, shareable JSON recipes and links to official downloads. Writing to real wrappers is still untested; see the table above. Golden rules: launch through `Contents/MacOS/Sikarugir` (never `wine/bin/wine`), edit the registry only when Wine is stopped, and look for wrappers in `~/Applications`. Documentation is in Spanish. MIT licensed. Unofficial project; no third-party binaries included.
+**Sikarugir Steam Manager** helps you set up and debug Windows Steam wrappers on Apple Silicon Macs with Sikarugir, a free alternative to CrossOver. It ships a small dark-themed Python GUI (PyQt6 with a Tkinter fallback), a safe `user.reg` editor that refuses to write while `wineserver` is running and always backs up first, a script that copies installed games from CrossOver bottles without re-downloading, read-only `--status [--json]` and `--doctor [--json]` diagnostics, and instructions for AI agents. Version 2 adds a setup checklist, a library with folders and custom icons, `user.reg` snapshots, shareable JSON recipes and links to official downloads. Only part of it has been tested on a real wrapper; see the table above. Golden rules: launch through `Contents/MacOS/Sikarugir` (never `wine/bin/wine`), edit the registry only when Wine is stopped, and look for wrappers in `~/Applications`. Documentation is in Spanish. MIT licensed. Unofficial project; no third-party binaries included.

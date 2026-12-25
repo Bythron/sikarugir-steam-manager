@@ -82,6 +82,14 @@ class Doctor(Case):
         finding = self.find("wineserver", env=self.env(processes=[server, helper, game]))
         self.assertEqual((finding.level, finding.fix), ("ok", None))
 
+    def test_program_launched_by_mac_path_is_not_a_hung_wineserver(self):
+        # Así aparece en `ps` un .exe lanzado desde la app (visto en un wrapper real).
+        server = (7, "{}/Contents/SharedSupport/wine/bin/wineserver".format(self.wrapper.path))
+        helper = (8, r"C:\windows\system32\winedevice.exe")
+        program = (9, "{}/drive_c/windows/system32/notepad.exe".format(self.wrapper.prefix))
+        finding = self.find("wineserver", env=self.env(processes=[server, helper, program]))
+        self.assertEqual((finding.level, finding.fix), ("ok", None))
+
     def test_old_tk_without_pyqt_is_a_warning(self):
         self.assertEqual(self.find("gui", env=self.env(tk=8.5)).level, "warn")
         self.assertEqual(self.find("gui", env=self.env(tk=None, pyqt=True)).level, "ok")

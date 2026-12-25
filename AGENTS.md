@@ -13,7 +13,7 @@ Objetivo: configurar o depurar un wrapper de Steam (Sikarugir) en macOS Apple Si
 - Antes de cambiar el registro de un wrapper que funciona, guarda un snapshot (pestaña **Snapshots**).
 - **NO** importes una receta sin mostrar a la persona lo que va a cambiar.
 - Pide confirmación antes de cerrar procesos (se pierde el progreso sin guardar), borrar o sobrescribir.
-- `pkill -f wineserver` cierra también CrossOver y otros wrappers: avísalo antes.
+- `pkill -f wineserver` cierra también CrossOver y otros wrappers y puede dejar procesos `.exe` sueltos (FAQ 18): avísalo antes. Para un solo wrapper usa **Cerrar wineserver** en la app.
 
 ## Comprobaciones previas
 

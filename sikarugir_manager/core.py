@@ -206,13 +206,22 @@ def wine_state(wrapper: Wrapper, processes=None, cwd_of=process_cwd) -> WineStat
     return state
 
 
+def _library_path(wrapper: Wrapper) -> str:
+    """Las librerías que el lanzador oficial pone a disposición de Wine dentro del wrapper."""
+    wine = wrapper.contents / "SharedSupport" / "wine"
+    frameworks = wrapper.contents / "Frameworks"
+    folders = (wine / "lib", wine / "lib64", frameworks, frameworks / "GStreamer.framework" / "Libraries")
+    return ":".join([str(folder) for folder in folders] + ["/usr/lib"])
+
+
 def stop_wineserver(wrapper: Wrapper, timeout: float = 15.0) -> str:
     """Cierra solo el wineserver de este wrapper, dando tiempo a guardar el registro."""
     wrapper.require()
     if not wine_state(wrapper).running:
         return "wineserver ya estaba detenido."
     if os.access(str(wrapper.wineserver), os.X_OK):
-        env = dict(os.environ, WINEPREFIX=str(wrapper.prefix))
+        env = dict(os.environ, WINEPREFIX=str(wrapper.prefix),
+                   DYLD_FALLBACK_LIBRARY_PATH=_library_path(wrapper))
         try:
             subprocess.run([str(wrapper.wineserver), "-k"], env=env, capture_output=True, timeout=timeout)
         except (OSError, subprocess.TimeoutExpired):
@@ -225,7 +234,7 @@ def stop_wineserver(wrapper: Wrapper, timeout: float = 15.0) -> str:
         except OSError:
             pass
     if _wait_until_stopped(wrapper, timeout / 2):
-        return "wineserver detenido (SIGTERM)."
+        return "wineserver detenido (SIGTERM). Pueden quedar procesos .exe sueltos: mira la FAQ."
     raise ManagerError("wineserver sigue activo. Cierra el wrapper con Cmd+Q y vuelve a intentarlo.")
 
 
