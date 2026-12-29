@@ -2,6 +2,12 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones según [SemVer](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+### Añadido
+
+- Receta `rockstar-launcher.json` para Rockstar Games Launcher (modo historia; sin soporte para BattlEye/online).
+
 ## [2.0.1] - 2026-12-25
 
 ### Corregido

@@ -33,7 +33,8 @@ class Validation(unittest.TestCase):
 
     def test_bundled_examples_are_valid(self):
         names = sorted(p.name for p in (ROOT / "recipes").glob("*.json"))
-        self.assertEqual(names, ["dotnet-wpf-app.json", "gamepad-overrides.json", "steam-default.json"])
+        self.assertEqual(names, ["dotnet-wpf-app.json", "gamepad-overrides.json",
+                                 "rockstar-launcher.json", "steam-default.json"])
         for path in (ROOT / "recipes").glob("*.json"):
             recipes.load(path)
         wpf = recipes.load(ROOT / "recipes" / "dotnet-wpf-app.json")
