@@ -1,0 +1,12 @@
+{
+  "format": "sikarugir-steam-manager/recipe",
+  "version": 1,
+  "name": "Rockstar Games Launcher",
+  "description": "Para RDR2 y GTA V en modo historia, en un wrapper separado del de Steam. Activa D3DMetal en Configure.app (DXVK desmarcado) y deja ESync y MSync activados. En GTA V añade el argumento -nobattleye, solo para modo historia. Los modos online protegidos por BattlEye (GTA Online) no funcionan bajo Wine/macOS: esta receta no los habilita ni evita el antitrampas.",
+  "backend": "D3DMetal",
+  "dll_overrides": [],
+  "env": {
+    "WINEESYNC": "1",
+    "WINEMSYNC": "1"
+  }
+}
